@@ -1,0 +1,32 @@
+name: Relay CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['relay/**']
+  pull_request:
+    branches: [main]
+    paths: ['relay/**']
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          cd relay
+          pip install -r requirements.txt
+          pip install ruff pytest pytest-asyncio
+
+      - name: Lint
+        run: ruff check relay/
+
+      - name: Test
+        run: pytest relay/tests/ -v

@@ -1,0 +1,47 @@
+name: Client CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['client/**']
+  pull_request:
+    branches: [main]
+    paths: ['client/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: stable
+
+      - name: Install dependencies
+        run: |
+          cd client
+          flutter pub get
+
+      - name: Analyze
+        run: |
+          cd client
+          flutter analyze
+
+      - name: Test
+        run: |
+          cd client
+          flutter test
+
+      - name: Build APK
+        run: |
+          cd client
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: openlink-android
+          path: client/build/app/outputs/flutter-apk/app-release.apk
